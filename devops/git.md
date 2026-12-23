@@ -60,14 +60,25 @@ git checkout $remotebranch
 to delete uing the git console 
 
 ``` bash
- git branch -d `git branch --list 'feature*'` 
+ git branch -d `git branch --list 'feature/*'` 
 ```
 
 to delete in the powershell / windows terminal 
 
 ``` pwsh
- git branch -d (git branch --list 'hotfix*').trim()
+ git branch -d (git branch --list 'hotfix/*').trim()
  ```
+
+to delete by pattern in powershell, one branch at a time (safe with many branches)
+
+``` pwsh
+git branch --list 'feature/*' --format='%(refname:short)' | ForEach-Object { git branch -d $_ }
+```
+
+- `--list` is required when a pattern is given, otherwise git may treat it as creating a branch
+- `--format='%(refname:short)'` prints plain names (no `*` marker or leading spaces), so no `.trim()` needed
+- `-d` only deletes fully merged branches, use `-D` to force delete (unmerged work is lost)
+- `-d` checks against the upstream branch if one is set, not `HEAD`
 
  ### Deleting Remote Branches from file 
 
