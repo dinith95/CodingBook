@@ -174,6 +174,43 @@ if state of array of items needs to be updated , it should be done **without mod
 
  sample code snippet showing how to update state using immer is shown [here](https://gist.github.com/dinith95/4d845e0de1a5ddb07d39b6599aea1e87#file-update-with-immer-tsx)
 
+### react rendering
+
+**rendering is React calling the component function** to find out what the UI should look like. it is not the same as changing the page. full notes in [rendering-notes.md](./rendering-notes.md).
+
+> the cycle : trigger → render → commit
+
+- **trigger** - first page load, or a state setter.
+- **render** - components are called, JSX produces a new *virtual DOM* which is compared (**reconciliation**) with the *previous* virtual DOM, not the real DOM.
+- **commit** - only the differences are applied to the real DOM.
+
+> who re-renders
+
+- a state change re-renders **the component owning the state and everything inside it**, never parents or siblings.
+- children re-render even if their props did not change (except `React.memo` and components passed as `children`).
+- **keep state as low as possible** to limit re-renders.
+- re-rendered does **not** mean the DOM changed - same output leaves the DOM alone.
+
+> state is a snapshot
+
+``` jsx
+// count is 5
+setCount(count + 1)
+console.log(count) // 5, but the page will show 6
+```
+
+> keep or replace
+
+- same element type at the same position → node kept, **state kept**.
+- different type (`div` → `section`) → node and children rebuilt, **state lost**.
+
+> gotchas
+
+- `onClick={setCount(count + 1)}` causes *"too many re-renders"* - pass a function `onClick={() => setCount(count + 1)}`.
+- don't define a component inside another component - it is a new type every render, so its state is wiped.
+- no side effects during render - do them in event handlers.
+- don't try to stop every re-render - optimise only when something is slow.
+
 
 ## react inbuilt components 
 
